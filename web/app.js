@@ -65,12 +65,17 @@ function showSummary(data) {
 }
 function render() {
   const {field,groups}=current;
+  const demoArticle=!file && field==="article";
+  $("story").hidden=!demoArticle;
+  $("see-example").hidden=Boolean(file) || demoArticle;
+  $("after-file").hidden=!file;
   $("groups").replaceChildren();
   $("key").textContent=fields[field];
   const start=page*limit, end=Math.min(start+limit,groups.length);
   for (const item of groups.slice(start,end)) {
     const row=$("groups").insertRow();
     const key=field==="category"?labels[item[field]]:item[field];
+    if(demoArticle && key==="CUP-02") row.className="returned";
     row.insertCell().textContent=key || "Без значения";
     row.insertCell().textContent=item.count;
     for(const k of ["credits","debits","total"]) {
@@ -124,6 +129,7 @@ async function openFile(input,sheet="") {
   if(!input) return;
   stop();
   file=input;
+  $("see-example").hidden=true;
   current=null;
   $("file").value="";
   $("sheets").hidden=$("result").hidden=true;
@@ -177,5 +183,28 @@ $("drop").ondrop=e=>{
   $("drop").classList.remove("active");
   openFile(e.dataTransfer.files[0]);
 };
+function showExample() {
+  if(file || location.hash!=="#example") return;
+  $("by").value="article";
+  showTable(example.article);
+  $("example").scrollIntoView();
+}
+$("see-example").onclick=showExample;
+window.addEventListener("hashchange",showExample);
+$("copy-example").onclick=async()=>{
+  const button=$("copy-example");
+  const link=$("public-example");
+  try {
+    // This link is fixed in the HTML. Never copy the visitor's URL or report data.
+    await navigator.clipboard.writeText(link.href);
+    button.textContent="Ссылка скопирована";
+    setTimeout(()=>{button.textContent="Скопировать ссылку на пример";},2500);
+  } catch {
+    button.hidden=true;
+    link.hidden=false;
+    link.focus();
+  }
+};
 window.addEventListener("pagehide",reset);
 reset();
+showExample();

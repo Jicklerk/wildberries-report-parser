@@ -7,6 +7,12 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Сверка отчёта Wildberries по артикулам и датам · Wildberries Report Parser</title>
+  <link rel="canonical" href="https://jicklerk.github.io/wildberries-report-parser/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:url" content="https://jicklerk.github.io/wildberries-report-parser/">
+  <meta property="og:title" content="Сверка отчёта Wildberries по артикулам и датам · Wildberries Report Parser">
+  <meta property="og:description" content="Почему после возврата на Wildberries осталось списание 151 ₽? Разберите пример или бесплатно проверьте свой XLSX или CSV в браузере. Файл остаётся на устройстве.">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script src="demo.js" defer></script><script src="app.js" defer></script>
@@ -17,11 +23,12 @@
   <nav><a href="#help">Инструкция</a><a href="https://github.com/Jicklerk/wildberries-report-parser">GitHub ↗</a></nav>
 </div></header>
 <main class="wrap">
-  <section class="hero">
+  <section class="hero" id="start">
     <div>
       <h1>Сверка отчёта Wildberries</h1>
       <p>Сверьте продажи, возвраты и расходы с недельным отчётом. Посмотрите, сколько осталось по каждому артикулу.</p>
       <div class="privacy"><svg width="17" height="17" aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="4" y="8" width="12" height="10" rx="2"/><path d="M6 8V6a4 4 0 018 0v2m-4 4v2"/></svg>Файл остаётся на устройстве</div>
+      <a class="terms" href="#pricing">Бесплатно без регистрации</a>
     </div>
     <div id="drop">
       <input type="file" hidden id="file" accept=".xlsx,.csv">
@@ -33,7 +40,7 @@
   <noscript>Для работы парсера в браузере включите JavaScript.</noscript>
   <div id="status" role="status" aria-live="polite" hidden></div>
   <div id="sheets" hidden><label>Название листа <input id="sheet" maxlength="31"></label> <button id="retry">Повторить</button></div>
-  <div class="context"><span id="source">Пример отчёта</span><span id="count"></span><button class="link" id="reset" hidden>Закрыть файл</button></div>
+  <div class="context"><span id="source">Пример отчёта</span><span id="count"></span><a href="#example" id="see-example">Разобрать возврат</a><button class="link" id="reset" hidden>Закрыть файл</button></div>
   <section id="result" aria-label="Результат сверки">
     <div class="metrics">
       <div class="net"><span>Итог по детализации</span><strong id="total"></strong><small id="match"></small></div>
@@ -46,7 +53,16 @@
       <output id="delta" for="expected" aria-live="polite">Сумма для сверки необязательна</output>
     </div>
     <p id="missing" hidden></p>
-    <section class="panel">
+    <section class="panel" id="example">
+      <div id="story" hidden>
+        <h2>Почему после возврата на Wildberries осталось списание 151 ₽?</h2>
+        <p>Вымышленный пример для артикула <b>CUP-02</b>. За продажу начислили 2 100 ₽, при возврате их списали. Две операции по логистике обошлись в 95,50 ₽ и 55,50 ₽.</p>
+        <div class="actions">
+          <a href="#start">Проверить свой отчёт ↑</a>
+          <button class="link" id="copy-example" aria-live="polite">Скопировать ссылку на пример</button>
+          <a id="public-example" hidden href="https://jicklerk.github.io/wildberries-report-parser/#example">Ссылка на пример</a>
+        </div>
+      </div>
       <div class="head"><h2>Расшифровка</h2>
         <div class="controls">
           <select id="by" aria-label="Сгруппировать">
@@ -66,6 +82,7 @@
       </div>
       <div id="pages" hidden><button class="secondary" id="prev">Назад</button><span id="range"></span><button class="secondary" id="next">Дальше</button></div>
     </section>
+    <p id="after-file" hidden>Совпал ли итог? <a href="https://github.com/Jicklerk/wildberries-report-parser/issues/new?template=compatibility.yml" target="_blank" rel="noopener noreferrer">Ответить на GitHub ↗</a> без отчёта, скриншотов и сумм.</p>
     <p id="note">Итог рассчитан по распознанным столбцам. Программа проверена на вымышленных примерах. Сравните результат с отчётом WB.</p>
   </section>
   <section class="help" id="help">
@@ -80,6 +97,12 @@
     <details><summary>Какие файлы подходят?</summary><p>Рублёвые отчёты с колонками «Дата продажи», «Тип документа», «Обоснование для оплаты» и «К перечислению продавцу за реализованный товар». В браузере действует ограничение в 80 000 строк. Для больших файлов доступна <a href="https://github.com/Jicklerk/wildberries-report-parser/blob/main/README.ru.md">команда для Python</a>. Используйте файлы из доверенного источника.</p></details>
     <details><summary>Как сообщить о результате?</summary><p>Расскажите, открылся ли файл и совпал ли итог. Укажите только формат и версию программы. Не публикуйте отчёт, суммы, скриншоты, артикулы или данные заказов.</p></details>
     <a class="feedback" href="https://github.com/Jicklerk/wildberries-report-parser/issues/new?template=compatibility.yml">Оставить отзыв о совместимости на GitHub ↗</a>
+  </section>
+  <section class="help" id="pricing">
+    <h2>Условия использования</h2>
+    <p>Все функции бесплатны. Регистрация, подписка и ключи API не нужны. Ограничений по времени и пробного периода нет.</p>
+    <p>В браузере можно открыть XLSX или CSV до 12 МБ и 80 000 строк. Для более крупных файлов есть <a href="https://github.com/Jicklerk/wildberries-report-parser/blob/main/README.ru.md">бесплатная версия для Python</a>. Исходный код доступен по <a href="https://github.com/Jicklerk/wildberries-report-parser/blob/main/LICENSE">лицензии MIT</a>.</p>
+    <p>Продаёте и на Ozon? <a id="other-market" href="https://jicklerk.github.io/ozon-report-parser/">Проверить отчёт Ozon ↗</a></p>
   </section>
 </main>
 <footer class="wrap">Независимый проект · v0.1.0 · <a href="licenses.txt">Лицензии</a></footer>

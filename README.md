@@ -10,8 +10,7 @@ credentials are required.
 
 ## Try the example
 
-[Open the browser tool](https://jicklerk.github.io/wildberries-report-parser/) and
-group by seller article. A returned item still has two delivery charges. Unassigned
+[See the sample grouped by article](https://jicklerk.github.io/wildberries-report-parser/#example). A returned item still has two delivery charges. Unassigned
 costs appear separately so the product subtotals reconcile with the file.
 
 | Fictional example | Credits, RUB | Debits, RUB | Net, RUB |

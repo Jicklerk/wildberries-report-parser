@@ -17,6 +17,16 @@ try {
   const amount = async () => (await text("total")).replace(/\s/g, "");
   assert.equal(await amount(), "3939,00₽");
   assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+  assert.match(await text("pricing"),/Все функции бесплатны/);
+  assert.equal(await page.getAttribute("#other-market","href"),"https://jicklerk.github.io/ozon-report-parser/");
+  await page.click("#see-example");
+  await page.waitForSelector("#story:visible");
+  assert.equal(await page.inputValue("#by"),"article");
+  assert.equal(await page.getAttribute("#public-example","href"),"https://jicklerk.github.io/wildberries-report-parser/#example");
+  assert.match(await page.locator("tr.returned").innerText(),/CUP-02.*−151,00/s);
+  assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+  await page.selectOption("#by","category");
+  assert(await page.locator("#story").isHidden());
   await page.locator("#file").setInputFiles("_site/example.xlsx");
   await page.waitForSelector("#reset:visible");
   await page.waitForSelector("#result:visible");
@@ -30,6 +40,10 @@ try {
   await page.selectOption("#by", "article");
   await page.waitForFunction(() => document.getElementById("key").textContent === "Артикул");
   assert.match(await text("groups"), /Без значения/);
+  assert(await page.locator("#story").isHidden());
+  assert(await page.locator("#see-example").isHidden());
+  assert(await page.locator("#after-file").isVisible());
+  assert.equal(await page.locator("tr.returned").count(),0);
   const download = page.waitForEvent("download");
   await page.click("#save");
   const path = await (await download).path();

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Проверьте детализацию еженедельного отчёта реализации Wildberries в XLSX или CSV прямо в браузере. Сверьте продажи, возвраты, хранение и логистику по артикулам и датам. Без регистрации и API.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Сверка отчёта Wildberries по артикулам и датам · Wildberries Report Parser</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="demo.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#592273"/><path d="M8 10h16M8 16h8m-8 6h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="m18 21 3 3 5-7" fill="none" stroke="#f3b2ec" stroke-width="2.2" stroke-linecap="round"/></svg> Wildberries Report Parser</div>
+  <nav><a href="#help">Инструкция</a><a href="https://github.com/Jicklerk/wildberries-report-parser">GitHub ↗</a></nav>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>Сверка отчёта Wildberries</h1>
+      <p>Сверьте продажи, возвраты и расходы с недельным отчётом. Посмотрите, сколько осталось по каждому артикулу.</p>
+      <div class="privacy"><svg width="17" height="17" aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="4" y="8" width="12" height="10" rx="2"/><path d="M6 8V6a4 4 0 018 0v2m-4 4v2"/></svg>Файл остаётся на устройстве</div>
+    </div>
+    <div id="drop">
+      <input type="file" hidden id="file" accept=".xlsx,.csv">
+      <button id="choose"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><path d="M10 13V3m-4 4 4-4 4 4M3 13v3h14v-3"/></svg>Выбрать отчёт</button>
+      <span>или перетащите XLSX / CSV до 12 МБ</span>
+      <a href="example.xlsx" download>Скачать пример XLSX</a>
+    </div>
+  </section>
+  <noscript>Для работы парсера в браузере включите JavaScript.</noscript>
+  <div id="status" role="status" aria-live="polite" hidden></div>
+  <div id="sheets" hidden><label>Название листа <input id="sheet" maxlength="31"></label> <button id="retry">Повторить</button></div>
+  <div class="context"><span id="source">Пример отчёта</span><span id="count"></span><button class="link" id="reset" hidden>Закрыть файл</button></div>
+  <section id="result" aria-label="Результат сверки">
+    <div class="metrics">
+      <div class="net"><span>Итог по детализации</span><strong id="total"></strong><small id="match"></small></div>
+      <div><span>Зачисления</span><strong id="plus"></strong><small>Все положительные суммы</small></div>
+      <div><span>Удержания</span><strong id="minus"></strong><small>Все отрицательные суммы</small></div>
+    </div>
+    <div class="control">
+      <label for="expected">Итого к оплате в кабинете WB, ₽</label>
+      <input type="text" id="expected" maxlength="35" inputmode="text" placeholder="Введите сумму" autocomplete="off">
+      <output id="delta" for="expected" aria-live="polite">Сумма для сверки необязательна</output>
+    </div>
+    <p id="missing" hidden></p>
+    <section class="panel">
+      <div class="head"><h2>Расшифровка</h2>
+        <div class="controls">
+          <select id="by" aria-label="Сгруппировать">
+            <option value="category">По категориям</option><option value="article">По артикулам</option>
+            <option value="date">По дням</option><option value="nm_id">По артикулу WB</option>
+            <option value="srid">По Srid</option><option value="operation">По обоснованию</option>
+            <option value="brand">По брендам</option><option value="warehouse">По складам</option>
+          </select>
+          <button id="save" class="secondary" title="Скачать все строки выбранной группировки">Скачать CSV ↓</button>
+        </div>
+      </div>
+      <div class="scroll" tabindex="0" aria-label="Таблица начислений">
+        <table>
+          <thead><tr><th id="key">Категория</th><th>Операций</th><th>Зачисления, ₽</th><th>Удержания, ₽</th><th>Итого, ₽</th></tr></thead>
+          <tbody id="groups"></tbody>
+        </table>
+      </div>
+      <div id="pages" hidden><button class="secondary" id="prev">Назад</button><span id="range"></span><button class="secondary" id="next">Дальше</button></div>
+    </section>
+    <p id="note">Итог рассчитан по распознанным столбцам. Программа проверена на вымышленных примерах. Сравните результат с отчётом WB.</p>
+  </section>
+  <section class="help" id="help">
+    <h2>Как проверить свой отчёт</h2>
+    <ol>
+      <li>В WB Partners откройте «Финансовые отчёты» → «Еженедельные». Нажмите на номер отчёта и скачайте детальную таблицу за нужную неделю. Если пришёл ZIP, извлеките XLSX.</li>
+      <li>Выберите файл выше. При первом запуске браузер загрузит среду Python с этого сайта. Обработка идёт в памяти вкладки. Чтобы удалить данные из приложения, закройте файл или вкладку.</li>
+      <li>Введите «Итого к оплате» из сводного отчёта за ту же неделю. Проверьте, что сравниваете один и тот же отчёт. Не объединяйте разные отчёты перед сверкой.</li>
+    </ol>
+    <details><summary>Как считается сумма?</summary><p>От суммы к перечислению по продажам вычитаются возвраты и распознанные расходы. Вознаграждение WB уже включено в расчёт перечисления. Одна строка исходного файла может дать несколько операций. <a href="https://github.com/Jicklerk/wildberries-report-parser/blob/main/docs/format.md">Формула и ограничения</a>.</p></details>
+    <details><summary>Почему есть строки «Без значения»?</summary><p>Некоторые услуги могут не иметь артикула или Srid. Расходы остаются в общей сумме и показываются отдельной строкой. Для проверки выберите группировку по обоснованию.</p></details>
+    <details><summary>Какие файлы подходят?</summary><p>Рублёвые отчёты с колонками «Дата продажи», «Тип документа», «Обоснование для оплаты» и «К перечислению продавцу за реализованный товар». В браузере действует ограничение в 80 000 строк. Для больших файлов доступна <a href="https://github.com/Jicklerk/wildberries-report-parser/blob/main/README.ru.md">команда для Python</a>. Используйте файлы из доверенного источника.</p></details>
+    <details><summary>Как сообщить о результате?</summary><p>Расскажите, открылся ли файл и совпал ли итог. Укажите только формат и версию программы. Не публикуйте отчёт, суммы, скриншоты, артикулы или данные заказов.</p></details>
+    <a class="feedback" href="https://github.com/Jicklerk/wildberries-report-parser/issues/new?template=compatibility.yml">Оставить отзыв о совместимости на GitHub ↗</a>
+  </section>
+</main>
+<footer class="wrap">Независимый проект · v0.1.0 · <a href="licenses.txt">Лицензии</a></footer>
+</body></html>

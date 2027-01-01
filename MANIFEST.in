@@ -1,0 +1,4 @@
+include README.ru.md CONTRIBUTING.md
+include docs/*.md
+include examples/make_demo.py
+include tests/*.py

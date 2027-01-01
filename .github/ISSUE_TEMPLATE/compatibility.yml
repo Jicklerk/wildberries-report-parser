@@ -1,0 +1,53 @@
+name: Проверка совместимости отчёта
+description: Сообщите, удалось ли открыть файл и совпала ли контрольная сумма.
+title: "[Совместимость] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Спасибо за проверку. Ответ будет публичным. Не прикладывайте отчёт, скриншоты, суммы, артикулы или данные заказов.
+  - type: dropdown
+    id: client
+    attributes:
+      label: Чем проверяли?
+      options:
+        - Браузер
+        - Python
+        - Командная строка
+    validations:
+      required: true
+  - type: dropdown
+    id: format
+    attributes:
+      label: Источник
+      options:
+        - XLSX из кабинета Wildberries
+        - CSV из отчёта Wildberries
+        - Демонстрационный файл
+        - Другой вымышленный пример
+    validations:
+      required: true
+  - type: dropdown
+    id: status
+    attributes:
+      label: Результат проверки
+      options:
+        - Отчёт открылся, сумма совпала
+        - Отчёт открылся, итог отличается
+        - Отчёт открылся, итог не проверялся
+        - Ошибка заголовков или значений
+        - Не удалось запустить
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Версия программы
+      placeholder: "0.1.0"
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Перед отправкой
+      options:
+        - label: В сообщении нет отчётов, персональных или коммерческих данных.
+          required: true
